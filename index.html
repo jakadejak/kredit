@@ -26,7 +26,7 @@
     .layout>*{min-width:0}
     @media (min-width:960px){.layout{grid-template-columns:370px minmax(0,1fr);align-items:start}}
     @media (min-width:960px) and (min-height:900px){.side{position:sticky;top:16px}}
-    .side{display:grid;gap:16px;align-content:start}
+    .side{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
     .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
     .field{margin:0 0 16px}
     .field label,.legend-t{display:block;font-weight:600;margin-bottom:6px}
@@ -36,7 +36,8 @@
     .unit{display:flex;align-items:center;padding:0 14px 0 6px;color:var(--muted)}
     .invalid .control{border-color:var(--err)}
     .err{color:var(--err);font-size:.875rem;margin-top:6px}.err:empty{display:none}
-    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .control input{width:100%}
     @media (max-width:350px){.row2{grid-template-columns:1fr}}
     .seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line2);border-radius:10px;overflow:hidden}
     .seg label{margin:0;font-weight:500;cursor:pointer}
