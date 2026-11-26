@@ -1,0 +1,416 @@
+<!doctype html>
+<html class="no-js" lang="sl">
+<head>
+  <meta charset="utf-8">
+  <title>Izračun kredita</title>
+  <meta name="description" content="Izračun anuitetnega kredita: mesečni obrok, skupne obresti, odplačilni načrt in stanje po izbranem letu.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:title" content="Izračun kredita">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#eef2f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a1f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏠%3C/text%3E%3C/svg%3E">
+  <style>
+    :root{--bg:#eef2f3;--surface:#fff;--surface2:#f4f7f8;--ink:#14262e;--muted:#566872;--line:#d9e2e5;--line2:#9fb0b7;
+      --accent:#14606b;--ring:rgba(20,96,107,.25);--glav:#1f8a6c;--obr:#d8573c;--dolg:#1d3a4a;--err:#b3261e;--hero:#15323d}
+    @media (prefers-color-scheme:dark){:root{--bg:#0f1a1f;--surface:#16252c;--surface2:#1b2f38;--ink:#e6eef1;--muted:#93a5ad;
+      --line:#273b44;--line2:#4b6571;--accent:#5fc3d1;--ring:rgba(95,195,209,.3);--glav:#3fbf9b;--obr:#f0836a;--dolg:#8fb5c9;--err:#ff8a80;--hero:#1b3f4d}}
+    *,*::before,*::after{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+    .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+    h1{font-size:1.6rem;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+    .sub{margin:0 0 20px;color:var(--muted);max-width:60ch}
+    h2{font-size:1.05rem;margin:0 0 14px}
+    .layout{display:grid;gap:16px}
+    @media (min-width:960px){.layout{grid-template-columns:370px 1fr;align-items:start}.side{position:sticky;top:16px}}
+    .side{display:grid;gap:16px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+    .field{margin:0 0 16px}
+    .field label,.legend-t{display:block;font-weight:600;margin-bottom:6px}
+    .control{display:flex;border:1.5px solid var(--line2);border-radius:10px;background:var(--surface)}
+    .control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+    .control input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:1.125rem;padding:11px 8px 11px 14px;text-align:right;outline:none}
+    .unit{display:flex;align-items:center;padding:0 14px 0 6px;color:var(--muted)}
+    .invalid .control{border-color:var(--err)}
+    .err{color:var(--err);font-size:.875rem;margin-top:6px}.err:empty{display:none}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:350px){.row2{grid-template-columns:1fr}}
+    .seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line2);border-radius:10px;overflow:hidden}
+    .seg label{margin:0;font-weight:500;cursor:pointer}
+    .seg input{position:absolute;opacity:0;pointer-events:none}
+    .seg span{display:block;text-align:center;padding:10px 8px}
+    .seg input:checked+span{background:var(--accent);color:var(--surface);font-weight:600}
+    .seg input:focus-visible+span{outline:3px solid var(--ring);outline-offset:-3px}
+    .hint{color:var(--muted);font-size:.875rem;margin:8px 0 0}
+    .btn{font:inherit;border:1.5px solid var(--line2);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+    .btn:hover{border-color:var(--accent)}
+    :focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+    .hero{background:var(--hero);color:#eef6f7;border-radius:14px;padding:22px}
+    .hero .lbl{opacity:.8}
+    .big{font-size:clamp(2.2rem,8vw,3rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:2px 0 16px}
+    .split{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.15)}
+    .split i{display:block;height:100%}
+    .leg{display:flex;justify-content:space-between;gap:8px;font-size:.875rem;margin-top:8px}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+    .dl{margin:16px 0 0}
+    .dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.18);padding:9px 0 0;margin-top:9px}
+    .dl dt{opacity:.85}.dl dd{margin:0;font-weight:600}
+    .empty{margin:0;opacity:.85}
+    .tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+    .tabs button{flex:1;font:inherit;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:14px 10px;cursor:pointer;white-space:nowrap}
+    .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+    .panel{padding:20px}
+    .chart{position:relative;height:340px}
+    @media (min-width:960px){.chart{height:430px}}
+    .cap{color:var(--muted);font-size:.875rem;margin:12px 0 0}
+    .none{color:var(--muted);text-align:center;padding:48px 8px;margin:0}
+    .tw{max-height:min(62vh,560px);overflow:auto;border:1px solid var(--line);border-radius:10px}
+    table{border-collapse:separate;border-spacing:0;width:100%;min-width:500px;font-size:.9rem}
+    th,td{padding:9px 12px;text-align:right;white-space:nowrap}
+    th:first-child,td:first-child{text-align:center;position:sticky;left:0}
+    thead th{position:sticky;top:0;z-index:2;background:var(--surface2);border-bottom:1px solid var(--line)}
+    thead th:first-child{z-index:3}
+    tbody td{background:var(--surface)}
+    tbody tr:nth-child(even) td{background:var(--surface2)}
+    tfoot td{position:sticky;bottom:0;background:var(--surface2);font-weight:700;border-top:1px solid var(--line)}
+    .gl{color:var(--glav)}.ob{color:var(--obr)}
+    .pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+    .pick .control{width:130px}
+    .step{width:44px;padding:8px 0;font-size:1.2rem;line-height:1}
+    input[type=range]{width:100%;accent-color:var(--accent);margin:10px 0 0}
+    .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.875rem}
+    .bar{height:12px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+    .bar i{display:block;height:100%;background:var(--glav);width:0}
+    .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+    @media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+    .tile{border:1px solid var(--line);border-radius:10px;padding:12px}
+    .tile.main{background:var(--hero);border-color:var(--hero);color:#eef6f7}
+    .tile small{display:block;opacity:.8;font-size:.8rem;line-height:1.3;min-height:2.1em}
+    .tile b{font-size:1.05rem}
+    footer{color:var(--muted);font-size:.85rem;margin-top:20px;max-width:75ch}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <noscript><p style="padding:16px">Za delovanje kalkulatorja je potreben JavaScript.</p></noscript>
+  <div class="wrap">
+    <header>
+      <h1>Izračun kredita</h1>
+      <p class="sub">Vnesi znesek, čas in obrestno mero. Izračun se osveži sam, brez pritiska na gumb.</p>
+    </header>
+
+    <main class="layout">
+      <div class="side">
+        <form class="card" id="form" novalidate autocomplete="off">
+          <h2>Podatki o kreditu</h2>
+          <div class="field" id="f-k">
+            <label for="k">Vrednost kredita</label>
+            <div class="control"><input id="k" inputmode="decimal" placeholder="150.000" aria-describedby="e-k" enterkeyhint="done"><span class="unit">€</span></div>
+            <div class="err" id="e-k" role="alert"></div>
+          </div>
+          <div class="row2">
+            <div class="field" id="f-l">
+              <label for="l">Čas odplačevanja</label>
+              <div class="control"><input id="l" inputmode="numeric" placeholder="20" aria-describedby="e-l" enterkeyhint="done"><span class="unit">let</span></div>
+              <div class="err" id="e-l" role="alert"></div>
+            </div>
+            <div class="field" id="f-r">
+              <label for="r">Letna obrestna mera</label>
+              <div class="control"><input id="r" inputmode="decimal" placeholder="3,5" aria-describedby="e-r" enterkeyhint="done"><span class="unit">%</span></div>
+              <div class="err" id="e-r" role="alert"></div>
+            </div>
+          </div>
+          <fieldset style="border:0;padding:0;margin:0 0 16px">
+            <legend class="legend-t" style="padding:0">Obračun obresti</legend>
+            <div class="seg">
+              <label><input type="radio" name="nacin" value="mesecni" checked><span>Mesečni</span></label>
+              <label><input type="radio" name="nacin" value="letni"><span>Letni</span></label>
+            </div>
+            <p class="hint" id="opis"></p>
+          </fieldset>
+          <button type="button" class="btn" id="reset">Počisti</button>
+        </form>
+
+        <section class="hero" aria-live="polite" aria-label="Rezultat">
+          <div class="lbl">Mesečni obrok</div>
+          <div class="big" id="obrok">–</div>
+          <p class="empty" id="prazno">Izpolni vsa tri polja, pa se prikaže rezultat.</p>
+          <div id="rez" hidden>
+            <div class="split"><i id="sGl" style="background:#4fd1ad"></i><i id="sOb" style="background:#ff8a6b"></i></div>
+            <div class="leg"><span><span class="dot" style="background:#4fd1ad"></span>Glavnica <b id="pGl"></b></span><span><span class="dot" style="background:#ff8a6b"></span>Obresti <b id="pOb"></b></span></div>
+            <dl class="dl">
+              <div><dt>Letna anuiteta</dt><dd id="letna"></dd></div>
+              <div><dt>Končni plačani znesek</dt><dd id="skupaj"></dd></div>
+              <div><dt>Skupaj obresti</dt><dd id="obr"></dd></div>
+            </dl>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" style="padding:0">
+        <div class="tabs" role="tablist" aria-label="Prikazi">
+          <button role="tab" id="t-graf" aria-controls="p-graf" aria-selected="true">Graf</button>
+          <button role="tab" id="t-nacrt" aria-controls="p-nacrt" aria-selected="false" tabindex="-1">Odplačilni načrt</button>
+          <button role="tab" id="t-stanje" aria-controls="p-stanje" aria-selected="false" tabindex="-1">Stanje po letu</button>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p-graf" aria-labelledby="t-graf">
+          <p class="none" data-none>Vnesi podatke o kreditu, da se prikaže graf.</p>
+          <div data-has hidden>
+            <h2 id="gNaslov"></h2>
+            <div class="chart"><canvas id="canvas" role="img" aria-label="Graf letnega plačila in preostalega dolga"></canvas></div>
+            <p class="cap" id="gOpomba">Stolpci (leva os): letno plačilo, razdeljeno na glavnico in obresti. Črta (desna os): preostali dolg ob koncu leta.</p>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p-nacrt" aria-labelledby="t-nacrt" hidden>
+          <p class="none" data-none>Vnesi podatke o kreditu, da se prikaže odplačilni načrt.</p>
+          <div data-has hidden>
+            <div class="tw"><table>
+              <thead><tr><th scope="col">Leto</th><th scope="col">Anuiteta (€)</th><th scope="col">Obresti (€)</th><th scope="col">Glavnica (€)</th><th scope="col">Preostali dolg (€)</th></tr></thead>
+              <tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot>
+            </table></div>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p-stanje" aria-labelledby="t-stanje" hidden>
+          <p class="none" data-none>Vnesi podatke o kreditu, da se prikaže stanje po letu.</p>
+          <div data-has hidden>
+            <div class="field" id="f-n" style="margin:0">
+              <label for="n">Stanje po koliko letih?</label>
+              <div class="pick">
+                <button type="button" class="btn step" id="minus" aria-label="Eno leto manj">−</button>
+                <div class="control"><input id="n" inputmode="numeric" aria-describedby="e-n"><span class="unit">let</span></div>
+                <button type="button" class="btn step" id="plus" aria-label="Eno leto več">+</button>
+              </div>
+              <div class="err" id="e-n" role="alert"></div>
+              <input type="range" id="range" min="0" max="1" step="1" value="1" aria-label="Izberi leto">
+              <div class="ends"><span>0</span><span id="maxL"></span></div>
+            </div>
+            <p style="margin:18px 0 0" id="delezT"></p>
+            <div class="bar" role="presentation"><i id="delez"></i></div>
+            <div class="tiles" aria-live="polite">
+              <div class="tile"><small>Skupaj plačano do tedaj</small><b id="s-pl"></b></div>
+              <div class="tile"><small>Odplačan kredit (glavnica)</small><b id="s-gl" class="gl"></b></div>
+              <div class="tile"><small>Plačane obresti</small><b id="s-ob" class="ob"></b></div>
+              <div class="tile main"><small>Ostane za odplačati</small><b id="s-os"></b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Izračun je informativen. Banka lahko zaračuna še stroške, zavarovanja ali uporabi spremenljivo obrestno mero, zato se lahko dejanski obrok razlikuje. Vnešeni podatki ostanejo v tvojem brskalniku in se nikamor ne pošiljajo.</footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" referrerpolicy="no-referrer"></script>
+  <script>
+    document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+    (function () {
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const M = { mesecni: 12, letni: 1 };
+      const OPIS = {
+        mesecni: 'Mesečni obračun: obresti se vsak mesec obračunajo od preostalega dolga (letna mera / 12). Tako računajo banke.',
+        letni: 'Letni obračun: obresti se obračunajo enkrat na leto. Mesečni obrok je preprosto letna anuiteta / 12.'
+      };
+
+      // ---------- izračun (enak kot v Pythonu) ----------
+      function izracun(k, l, r, m) {
+        const i = r / 100 / m, n = l * m;
+        let obrok;
+        if (i === 0) obrok = k / n; else { const q = Math.pow(1 + i, n); obrok = k * q * i / (q - 1); }
+        const vrstice = []; let ost = k;
+        for (let leto = 1; leto <= l; leto++) {
+          let ob = 0, gl = 0;
+          for (let j = 0; j < m; j++) { const o = ost * i, g = obrok - o; ost -= g; ob += o; gl += g; }
+          if (leto === l) ost = 0;
+          vrstice.push({ leto, anuiteta: obrok * m, obresti: ob, glavnica: gl, preostali: ost });
+        }
+        return { obrok, letna: obrok * m, vrstice };
+      }
+      function stanje(k, v, n) {
+        const s = a => v.slice(0, n).reduce((t, x) => t + x[a], 0);
+        const gl = s('glavnica');
+        return { placano: s('anuiteta'), obresti: s('obresti'), glavnica: gl, ostane: n === v.length ? 0 : Math.max(k - gl, 0) };
+      }
+
+      // ---------- oblika številk ----------
+      function fmt(x) {
+        let r = Math.round(x * 100) / 100; const neg = r < 0; r = Math.abs(r);
+        const p = r.toFixed(2).split('.');
+        return (neg ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1];
+      }
+      const eur = x => fmt(x) + '\u00a0€';
+      const pct = x => x.toFixed(1).replace('.', ',') + '\u00a0%';
+      function num(text, tisocice) {
+        let t = String(text).replace(/[\s\u00a0€%]/g, '');
+        if (t.indexOf(',') > -1) t = t.replace(/\./g, '').replace(',', '.');
+        else if (tisocice && /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+        return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+      }
+
+      // ---------- stanje aplikacije ----------
+      const el = { k: $('k'), l: $('l'), r: $('r') };
+      const touched = {};
+      let st = null, n = 1, chart = null, tab = 'graf';
+
+      function napaka(f, msg, prikazi) {
+        $('e-' + f).textContent = prikazi ? msg : '';
+        $('f-' + f).classList.toggle('invalid', !!(prikazi && msg));
+        if (el[f]) el[f].setAttribute('aria-invalid', String(!!(prikazi && msg)));
+      }
+
+      function preberi() {
+        const v = {}; let ok = true;
+        const fail = (f, msg, prazno) => { ok = false; napaka(f, msg, !prazno || touched[f]); };
+        let t = el.k.value.trim();
+        if (!t) fail('k', 'Vpiši vrednost kredita.', true);
+        else if (isNaN(v.k = num(t, true))) fail('k', 'Vpiši število, npr. 150.000.');
+        else if (v.k <= 0) fail('k', 'Vrednost kredita mora biti večja od 0.');
+        else napaka('k', '');
+        t = el.l.value.trim();
+        if (!t) fail('l', 'Vpiši čas v letih.', true);
+        else if (isNaN(v.l = num(t)) || !Number.isInteger(v.l) || v.l < 1 || v.l > 100) fail('l', 'Vpiši celo število let (1–100).');
+        else napaka('l', '');
+        t = el.r.value.trim();
+        if (!t) fail('r', 'Vpiši obrestno mero.', true);
+        else if (isNaN(v.r = num(t))) fail('r', 'Vpiši število, npr. 3,5.');
+        else if (v.r < 0) fail('r', 'Obrestna mera ne sme biti negativna.');
+        else if (v.r > 100) fail('r', 'Obrestna mera naj bo med 0 in 100 %.');
+        else napaka('r', '');
+        return ok ? v : null;
+      }
+
+      const nacin = () => document.querySelector('input[name=nacin]:checked').value;
+
+      function pokazi(imaRezultat) {
+        document.querySelectorAll('[data-none]').forEach(e => e.hidden = imaRezultat);
+        document.querySelectorAll('[data-has]').forEach(e => e.hidden = !imaRezultat);
+        $('rez').hidden = !imaRezultat; $('prazno').hidden = imaRezultat;
+        if (!imaRezultat) { $('obrok').textContent = '–'; if (chart) { chart.destroy(); chart = null; } }
+      }
+
+      function posodobi() {
+        $('opis').textContent = OPIS[nacin()];
+        const v = preberi();
+        if (!v) { st = null; pokazi(false); return; }
+        const res = izracun(v.k, v.l, v.r, M[nacin()]);
+        st = { k: v.k, l: v.l, vrstice: res.vrstice, letna: res.letna };
+        pokazi(true);
+        const skupaj = res.letna * v.l;
+        $('obrok').textContent = eur(res.letna / 12);
+        $('letna').textContent = eur(res.letna);
+        $('skupaj').textContent = eur(skupaj);
+        $('obr').textContent = eur(skupaj - v.k);
+        const dg = skupaj > 0 ? 100 * v.k / skupaj : 100;
+        $('sGl').style.width = dg + '%'; $('sOb').style.width = (100 - dg) + '%';
+        $('pGl').textContent = pct(dg); $('pOb').textContent = pct(100 - dg);
+        nacrt();
+        n = Math.min(n, v.l);
+        $('range').max = v.l; $('maxL').textContent = v.l;
+        izberiLeto(n);
+        if (tab === 'graf') graf();
+      }
+
+      // ---------- tabela ----------
+      function nacrt() {
+        $('tbody').innerHTML = st.vrstice.map(v => '<tr><td>' + v.leto + '</td><td>' + fmt(v.anuiteta) + '</td><td class="ob">' + fmt(v.obresti) +
+          '</td><td class="gl">' + fmt(v.glavnica) + '</td><td>' + fmt(v.preostali) + '</td></tr>').join('');
+        const s = a => st.vrstice.reduce((t, x) => t + x[a], 0);
+        $('tfoot').innerHTML = '<tr><td>Skupaj</td><td>' + fmt(s('anuiteta')) + '</td><td>' + fmt(s('obresti')) + '</td><td>' + fmt(s('glavnica')) + '</td><td>–</td></tr>';
+      }
+
+      // ---------- stanje po letu ----------
+      function izberiLeto(x) {
+        n = x; $('n').value = x; $('range').value = x; napaka('n', '');
+        const s = stanje(st.k, st.vrstice, x), d = 100 * s.glavnica / st.k;
+        $('s-pl').textContent = eur(s.placano); $('s-gl').textContent = eur(s.glavnica);
+        $('s-ob').textContent = eur(s.obresti); $('s-os').textContent = eur(s.ostane);
+        $('delez').style.width = d + '%';
+        $('delezT').textContent = x === 0 ? 'Na začetku še ni nič odplačano.' : 'Odplačano ' + pct(d) + ' kredita po ' + x + '. letu od ' + st.l + '.';
+      }
+      function izLeta(text) {
+        if (!st) return;
+        const x = num(text);
+        if (isNaN(x) || !Number.isInteger(x) || x < 0 || x > st.l) { napaka('n', 'Vpiši celo leto med 0 in ' + st.l + '.', true); return; }
+        izberiLeto(x);
+      }
+      $('n').addEventListener('input', e => izLeta(e.target.value));
+      $('range').addEventListener('input', e => izLeta(e.target.value));
+      $('minus').addEventListener('click', () => st && izberiLeto(Math.max(0, n - 1)));
+      $('plus').addEventListener('click', () => st && izberiLeto(Math.min(st.l, n + 1)));
+
+      // ---------- graf ----------
+      function graf() {
+        if (!st) return;
+        $('gNaslov').textContent = 'Letno plačilo in preostali dolg (' + (nacin() === 'mesecni' ? 'mesečni' : 'letni') + ' obračun)';
+        if (!window.Chart) { $('gOpomba').textContent = 'Graf se ni naložil, ker ni internetne povezave. Tabela in preostali izračuni delujejo.'; return; }
+        const cs = getComputedStyle(document.documentElement), c = p => cs.getPropertyValue(p).trim();
+        const kratko = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' mio €' : v >= 1e3 ? Math.round(v / 1e3) + ' k€' : v + ' €';
+        const V = st.vrstice;
+        if (chart) chart.destroy();
+        chart = new Chart($('canvas'), {
+          data: {
+            labels: V.map(v => v.leto),
+            datasets: [
+              { type: 'bar', label: 'Glavnica (vračilo)', data: V.map(v => v.glavnica), backgroundColor: c('--glav'), stack: 'p', yAxisID: 'y', order: 2 },
+              { type: 'bar', label: 'Obresti', data: V.map(v => v.obresti), backgroundColor: c('--obr'), stack: 'p', yAxisID: 'y', order: 2 },
+              { type: 'line', label: 'Preostali dolg (konec leta)', data: V.map(v => v.preostali), borderColor: c('--dolg'), backgroundColor: c('--dolg'), borderWidth: 2, pointRadius: V.length > 40 ? 0 : 3, yAxisID: 'y1', order: 1 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: false, color: c('--ink'),
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { color: c('--muted'), maxTicksLimit: 15 } },
+              y: { stacked: true, beginAtZero: true, grid: { color: c('--line') }, ticks: { color: c('--muted'), callback: kratko } },
+              y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { color: c('--muted'), callback: kratko } }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 9, color: c('--ink') } },
+              tooltip: { callbacks: { title: i => i[0].label + '. leto', label: i => ' ' + i.dataset.label + ': ' + eur(i.parsed.y) } }
+            }
+          }
+        });
+      }
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => tab === 'graf' && graf());
+
+      // ---------- zavihki ----------
+      const tabs = ['graf', 'nacrt', 'stanje'];
+      function odpri(t) {
+        tab = t;
+        tabs.forEach(x => {
+          $('t-' + x).setAttribute('aria-selected', String(x === t));
+          $('t-' + x).tabIndex = x === t ? 0 : -1;
+          $('p-' + x).hidden = x !== t;
+        });
+        if (t === 'graf') graf();
+      }
+      tabs.forEach((x, i) => {
+        $('t-' + x).addEventListener('click', () => odpri(x));
+        $('t-' + x).addEventListener('keydown', e => {
+          const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+          if (!d) return;
+          const j = (i + d + tabs.length) % tabs.length; odpri(tabs[j]); $('t-' + tabs[j]).focus();
+        });
+      });
+
+      // ---------- dogodki obrazca ----------
+      ['k', 'l', 'r'].forEach(f => {
+        el[f].addEventListener('input', posodobi);
+        el[f].addEventListener('blur', () => { touched[f] = true; posodobi(); });
+        el[f].addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+      });
+      document.querySelectorAll('input[name=nacin]').forEach(r => r.addEventListener('change', posodobi));
+      $('form').addEventListener('submit', e => e.preventDefault());
+      $('reset').addEventListener('click', () => {
+        ['k', 'l', 'r'].forEach(f => { el[f].value = ''; touched[f] = false; });
+        n = 1; posodobi(); el.k.focus();
+      });
+      posodobi();
+    })();
+  </script>
+</body>
+</html>
